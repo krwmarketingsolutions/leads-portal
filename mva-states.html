@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MVA State Routing Guide</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one column, map first, then the numbered buyer list and the tier table. Tier color = demand. */
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --fg:#17202a; --muted:#5b6672; --line:#d9dee5; --tile:#e7ebf0;
+  --t1:#1f6f4a; --t2:#2457a6; --t3:#b8780f; --t4:#6b7785; --blk:#b3362b;
+  --t1-soft:#d9efe3; --t2-soft:#dbe6f8; --t3-soft:#fbead0; --t4-soft:#e6e9ee; --blk-soft:#f6dcd9;
+  --display:'Space Grotesk',Inter,system-ui,sans-serif; --body:Inter,system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161b; --panel:#1a2026; --fg:#eef1f4; --muted:#9aa6b2; --line:#2c343d; --tile:#242c35;
+  --t1:#4fc48a; --t2:#6fa0ee; --t3:#e8a93c; --t4:#8d99a6; --blk:#e4675b;
+  --t1-soft:#1b3a2c; --t2-soft:#1c2f4d; --t3-soft:#433113; --t4-soft:#2a3139; --blk-soft:#4a221e; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#12161b; --panel:#1a2026; --fg:#eef1f4; --muted:#9aa6b2; --line:#2c343d; --tile:#242c35;
+  --t1:#4fc48a; --t2:#6fa0ee; --t3:#e8a93c; --t4:#8d99a6; --blk:#e4675b;
+  --t1-soft:#1b3a2c; --t2-soft:#1c2f4d; --t3-soft:#433113; --t4-soft:#2a3139; --blk-soft:#4a221e; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+h1{font-family:var(--display);font-size:clamp(26px,4vw,36px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h2{font-family:var(--display);font-size:20px;margin:0 0 12px}
+p{margin:0}
+.lede{color:var(--muted);max-width:62ch}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* legend */
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:14px}
+.legend span{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block}
+
+/* tile map */
+.map{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;overflow-x:auto}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(44px,1fr));grid-auto-rows:minmax(44px,auto);gap:5px;min-width:600px}
+.st{position:relative;border-radius:6px;background:var(--tile);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:15px;aspect-ratio:1;color:var(--fg)}
+.st i{position:absolute;top:3px;right:5px;font-style:normal;font-size:10px;font-weight:700;opacity:.85}
+.st.t1{background:var(--t1);color:#fff}
+.st.t2{background:var(--t2);color:#fff}
+.st.t3{background:var(--t3);color:#fff}
+.st.t4{background:var(--t4-soft);color:var(--fg)}
+.st.blk{background:repeating-linear-gradient(135deg,var(--blk-soft) 0 6px,transparent 6px 12px);color:var(--blk);border:1.5px dashed var(--blk)}
+.st.blk i{display:none}
+.st.t4 i{color:var(--muted)}
+
+/* buyers */
+.buyers{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:10px;align-content:start;min-width:0}
+.num{width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:17px;color:#fff}
+.card h3{margin:0;font-family:var(--display);font-size:17px;display:flex;align-items:center;gap:10px}
+.states{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--display);font-weight:600;font-size:13px;padding:3px 8px;border-radius:5px;background:var(--tile)}
+.chip.first{outline:2px solid currentColor;outline-offset:-2px}
+.note{font-size:13px;color:var(--muted)}
+
+/* tier table */
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:12px 14px;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-top:0;background:var(--tile)}
+td.tier{white-space:nowrap;font-family:var(--display);font-weight:700}
+.dot{width:12px;height:12px;border-radius:3px;display:inline-block;margin-right:8px;vertical-align:-1px}
+.tw{overflow-x:auto}
+.rules{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;gap:8px}
+.rules li{margin:0 0 4px}
+.rules ul{margin:0;padding-left:20px}
+footer{font-size:12px;color:var(--muted)}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">KRW Marketing Solutions · MVA leads</p>
+    <h1>Where MVA leads need to go</h1>
+    <p class="lede">Every accepted MVA lead goes to one of four buyers. The number on each state is the first buyer that gets the lead. Lower numbers are higher demand, so aim your traffic at the 1s and 2s first.</p>
+    <div class="legend">
+      <span><b class="sw" style="background:var(--t1)"></b>1 · Priority states</span>
+      <span><b class="sw" style="background:var(--t2)"></b>2 · Dedicated buyers</span>
+      <span><b class="sw" style="background:var(--t3)"></b>3 · Regional buyer</span>
+      <span><b class="sw" style="background:var(--t4-soft);border:1px solid var(--line)"></b>4 · Nationwide buyer</span>
+      <span><b class="sw" style="background:repeating-linear-gradient(135deg,var(--blk-soft) 0 3px,transparent 3px 6px);border:1.5px dashed var(--blk)"></b>Do not send</span>
+    </div>
+  </header>
+
+  <section class="map" aria-label="United States by buyer">
+    <div class="grid">
+      <div class="st t4" style="grid-column:1;grid-row:1">AK<i>4</i></div>
+      <div class="st t4" style="grid-column:12;grid-row:1">ME<i>4</i></div>
+
+      <div class="st t4" style="grid-column:7;grid-row:2">WI<i>4</i></div>
+      <div class="st t4" style="grid-column:11;grid-row:2">VT<i>4</i></div>
+      <div class="st t4" style="grid-column:12;grid-row:2">NH<i>4</i></div>
+
+      <div class="st t3" style="grid-column:2;grid-row:3">WA<i>3</i></div>
+      <div class="st t4" style="grid-column:3;grid-row:3">ID<i>4</i></div>
+      <div class="st t1" style="grid-column:4;grid-row:3">MT<i>1</i></div>
+      <div class="st t1" style="grid-column:5;grid-row:3">ND<i>1</i></div>
+      <div class="st t4" style="grid-column:6;grid-row:3">MN<i>4</i></div>
+      <div class="st t3" style="grid-column:7;grid-row:3">IL<i>3</i></div>
+      <div class="st t4" style="grid-column:8;grid-row:3">MI<i>4</i></div>
+      <div class="st t2" style="grid-column:10;grid-row:3">NY<i>2</i></div>
+      <div class="st t4" style="grid-column:11;grid-row:3">MA<i>4</i></div>
+
+      <div class="st t4" style="grid-column:2;grid-row:4">OR<i>4</i></div>
+      <div class="st t1" style="grid-column:3;grid-row:4">NV<i>1</i></div>
+      <div class="st t1" style="grid-column:4;grid-row:4">WY<i>1</i></div>
+      <div class="st t4" style="grid-column:5;grid-row:4">SD<i>4</i></div>
+      <div class="st t3" style="grid-column:6;grid-row:4">IA<i>3</i></div>
+      <div class="st t4" style="grid-column:7;grid-row:4">IN<i>4</i></div>
+      <div class="st t4" style="grid-column:8;grid-row:4">OH<i>4</i></div>
+      <div class="st t4" style="grid-column:9;grid-row:4">PA<i>4</i></div>
+      <div class="st t4" style="grid-column:10;grid-row:4">NJ<i>4</i></div>
+      <div class="st t4" style="grid-column:11;grid-row:4">CT<i>4</i></div>
+      <div class="st t4" style="grid-column:12;grid-row:4">RI<i>4</i></div>
+
+      <div class="st blk" style="grid-column:2;grid-row:5">CA</div>
+      <div class="st t1" style="grid-column:3;grid-row:5">UT<i>1</i></div>
+      <div class="st blk" style="grid-column:4;grid-row:5">CO</div>
+      <div class="st t3" style="grid-column:5;grid-row:5">NE<i>3</i></div>
+      <div class="st t4" style="grid-column:6;grid-row:5">MO<i>4</i></div>
+      <div class="st t4" style="grid-column:7;grid-row:5">KY<i>4</i></div>
+      <div class="st t4" style="grid-column:8;grid-row:5">WV<i>4</i></div>
+      <div class="st t3" style="grid-column:9;grid-row:5">VA<i>3</i></div>
+      <div class="st t4" style="grid-column:10;grid-row:5">MD<i>4</i></div>
+      <div class="st t4" style="grid-column:11;grid-row:5">DE<i>4</i></div>
+
+      <div class="st t1" style="grid-column:3;grid-row:6">AZ<i>1</i></div>
+      <div class="st t1" style="grid-column:4;grid-row:6">NM<i>1</i></div>
+      <div class="st t4" style="grid-column:5;grid-row:6">KS<i>4</i></div>
+      <div class="st t4" style="grid-column:6;grid-row:6">AR<i>4</i></div>
+      <div class="st t4" style="grid-column:7;grid-row:6">TN<i>4</i></div>
+      <div class="st t3" style="grid-column:8;grid-row:6">NC<i>3</i></div>
+      <div class="st t2" style="grid-column:9;grid-row:6">SC<i>2</i></div>
+      <div class="st t4" style="grid-column:10;grid-row:6">DC<i>4</i></div>
+
+      <div class="st t1" style="grid-column:5;grid-row:7">OK<i>1</i></div>
+      <div class="st t4" style="grid-column:6;grid-row:7">LA<i>4</i></div>
+      <div class="st t4" style="grid-column:7;grid-row:7">MS<i>4</i></div>
+      <div class="st t4" style="grid-column:8;grid-row:7">AL<i>4</i></div>
+      <div class="st t2" style="grid-column:9;grid-row:7">GA<i>2</i></div>
+
+      <div class="st t4" style="grid-column:2;grid-row:8">HI<i>4</i></div>
+      <div class="st t2" style="grid-column:5;grid-row:8">TX<i>2</i></div>
+      <div class="st t4" style="grid-column:10;grid-row:8">FL<i>4</i></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The buyers, in order</h2>
+    <div class="buyers">
+      <div class="card">
+        <h3><span class="num" style="background:var(--t1)">1</span>Priority buyer</h3>
+        <p class="note">Highest demand. Gets the first look in these 8 states and holds the lead if it can't take it; nobody else is offered it.</p>
+        <div class="states" style="color:var(--t1)">
+          <span class="chip">AZ</span><span class="chip">MT</span><span class="chip">ND</span><span class="chip">NM</span><span class="chip">NV</span><span class="chip">OK</span><span class="chip">UT</span><span class="chip">WY</span>
+        </div>
+        <p class="note">Daily cap of 15. Past the cap, leads from these states wait for the next day.</p>
+      </div>
+      <div class="card">
+        <h3><span class="num" style="background:var(--t2)">2</span>Dedicated buyer A</h3>
+        <p class="note">First look in New York and Texas, and backup in every priority state plus the regional states below.</p>
+        <div class="states" style="color:var(--t2)">
+          <span class="chip first">NY</span><span class="chip first">TX</span><span class="chip">AZ</span><span class="chip">GA</span><span class="chip">IA</span><span class="chip">IL</span><span class="chip">MT</span><span class="chip">NC</span><span class="chip">ND</span><span class="chip">NE</span><span class="chip">NM</span><span class="chip">NV</span><span class="chip">OK</span><span class="chip">SC</span><span class="chip">UT</span><span class="chip">VA</span><span class="chip">WA</span><span class="chip">WY</span>
+        </div>
+        <p class="note">Outlined states are where this buyer gets the lead first.</p>
+      </div>
+      <div class="card">
+        <h3><span class="num" style="background:var(--t2)">2</span>Dedicated buyer B</h3>
+        <p class="note">First look in Georgia and South Carolina, second look in Texas, and backup in four priority states.</p>
+        <div class="states" style="color:var(--t2)">
+          <span class="chip first">GA</span><span class="chip first">SC</span><span class="chip">TX</span><span class="chip">AZ</span><span class="chip">NM</span><span class="chip">NV</span><span class="chip">UT</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span class="num" style="background:var(--t3)">3</span>Regional coverage</h3>
+        <p class="note">These six states go to Dedicated buyer A first, then fall to the nationwide buyer. Good volume, steady demand.</p>
+        <div class="states" style="color:var(--t3)">
+          <span class="chip">IA</span><span class="chip">IL</span><span class="chip">NC</span><span class="chip">NE</span><span class="chip">VA</span><span class="chip">WA</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span class="num" style="background:var(--t4)">4</span>Nationwide buyer</h3>
+        <p class="note">Takes every other state, no cap. Also the last stop for any lead the buyers above pass on.</p>
+        <div class="states" style="color:var(--t4)">
+          <span class="chip">All other states</span>
+        </div>
+        <p class="note">Florida, Missouri, Illinois, Indiana, Tennessee, Wisconsin and Michigan are the biggest senders here today.</p>
+      </div>
+      <div class="card" style="border-color:var(--blk)">
+        <h3><span class="num" style="background:var(--blk)">✕</span>Do not send</h3>
+        <p class="note">No buyer takes these two states. Posts from them are refused at the door and never paid.</p>
+        <div class="states" style="color:var(--blk)">
+          <span class="chip">CA</span><span class="chip">CO</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Quick reference by state</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Tier</th><th>States</th><th>Who gets it, in order</th></tr></thead>
+        <tbody>
+          <tr><td class="tier"><span class="dot" style="background:var(--t1)"></span>1</td><td>AZ, MT, ND, NM, NV, OK, UT, WY</td><td>Priority buyer only. If they pass, the lead is held for review.</td></tr>
+          <tr><td class="tier"><span class="dot" style="background:var(--t2)"></span>2</td><td>TX</td><td>Dedicated buyer A, then Dedicated buyer B, then Nationwide.</td></tr>
+          <tr><td class="tier"><span class="dot" style="background:var(--t2)"></span>2</td><td>NY</td><td>Dedicated buyer A, then Nationwide.</td></tr>
+          <tr><td class="tier"><span class="dot" style="background:var(--t2)"></span>2</td><td>GA, SC</td><td>Dedicated buyer B, then Dedicated buyer A, then Nationwide.</td></tr>
+          <tr><td class="tier"><span class="dot" style="background:var(--t3)"></span>3</td><td>IA, IL, NC, NE, VA, WA</td><td>Dedicated buyer A, then Nationwide.</td></tr>
+          <tr><td class="tier"><span class="dot" style="background:var(--t4)"></span>4</td><td>Every other state and DC</td><td>Nationwide buyer.</td></tr>
+          <tr><td class="tier"><span class="dot" style="background:var(--blk)"></span>✕</td><td>CA, CO</td><td>Refused. Do not send.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="rules">
+    <h2 style="margin:0">What every lead needs, in any state</h2>
+    <ul>
+      <li>A valid, single use TrustedForm certificate. Reused or missing certs are refused.</li>
+      <li>Claimant's real name, working phone, email, state of the accident and incident date.</li>
+      <li>Not at fault, injured, and not already represented by an attorney.</li>
+      <li>Use TEST in the first or last name for test posts so they stay off everyone's reports.</li>
+    </ul>
+  </section>
+
+  <footer>Routing as of December 2, 2026. Buyer order and state lists change as deals change; this page is updated when they do.</footer>
+</div>
+
+</body>
+</html>
