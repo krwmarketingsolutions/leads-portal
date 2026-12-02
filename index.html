@@ -446,7 +446,11 @@ function stageProgress(st){ if(!st||!st.step) return ''; var h='<div class="rs-p
 function inRange(iso){ if(!iso) return false; var d=new Date(iso); if(DATE_FROM && d<DATE_FROM) return false; if(DATE_TO && d>DATE_TO) return false; return true; }
 
 // ---------- session ----------
-window.addEventListener('load', function(){ try{ var raw=sessionStorage.getItem('krw_sess'); if(raw){ S=JSON.parse(raw); showPortal(); } }catch(e){} });
+window.addEventListener('load', function(){
+  try{ var raw=sessionStorage.getItem('krw_sess'); if(raw){ S=JSON.parse(raw); showPortal(); return; } }catch(e){}
+  // Dec 2: ?pub=<portal id> signs the publisher straight in (the SSDI page hands Rideshare/Roblox/MVA logins over this way)
+  try{ var q=new URLSearchParams(location.search).get('pub'); if(q){ document.getElementById('pid').value=q.trim(); history.replaceState(null,'',location.pathname); doLogin(); } }catch(e){}
+});
 document.getElementById('pid').addEventListener('keydown', function(e){ if(e.key==='Enter') doLogin(); });
 function doLogin(){
   var pid=document.getElementById('pid').value.trim(), errEl=document.getElementById('err'), btn=document.querySelector('#login-screen button');
