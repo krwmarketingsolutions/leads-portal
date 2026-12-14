@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="robots" content="noindex,nofollow"/>
+<title>KRW Transfer Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F3EEE3; --paper-2:#EAE3D3; --ink:#1E2A22; --ink-2:#4E5A52; --ink-3:#8A9089;
+  --green:#1F4D36; --green-2:#2E6B4B; --green-soft:#D9E4DB; --brown:#8C6A44; --brown-soft:#E7D9C5;
+  --red:#8E3B2F; --red-soft:#F1DEDA; --line:#CFC5B0; --line-2:#B9AE95; --white:#FBF8F1;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"Source Serif 4", Georgia, "Times New Roman", serif;background:var(--paper);color:var(--ink);min-height:100vh;font-variant-numeric:tabular-nums;}
+button, input, select{font-family:inherit;}
+
+/* login */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--ink);}
+.login-box{background:var(--white);border:1px solid var(--line);padding:44px 40px;width:100%;max-width:400px;}
+.login-box .brand{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--brown);margin-bottom:10px;}
+.login-box h1{font-size:26px;font-weight:600;margin-bottom:6px;letter-spacing:-.01em;}
+.login-box p{font-size:14px;color:var(--ink-2);margin-bottom:28px;}
+.login-box label{font-size:13px;color:var(--ink-2);display:block;margin-bottom:6px;}
+.login-box input{width:100%;padding:11px 13px;border:1px solid var(--line-2);border-radius:3px;font-size:15px;outline:none;background:var(--white);color:var(--ink);}
+.login-box input:focus-visible{outline:2px solid var(--green);outline-offset:1px;border-color:var(--green);}
+.login-box button{width:100%;margin-top:14px;padding:12px;background:var(--green);color:var(--paper);border:none;border-radius:3px;font-size:15px;font-weight:600;cursor:pointer;}
+.login-box button:hover{background:var(--green-2);}
+.err-box{margin-top:12px;background:var(--red-soft);color:var(--red);border:1px solid var(--red);border-radius:3px;padding:11px 14px;font-size:13px;display:none;}
+.login-footer{text-align:center;font-size:12px;color:var(--ink-3);margin-top:20px;}
+
+/* shell */
+#portal-screen{display:none;}
+.topbar{background:var(--ink);color:var(--paper);min-height:56px;padding:8px 28px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.topbar-left{display:flex;align-items:center;gap:12px;}
+.topbar-co{font-size:12px;font-weight:600;letter-spacing:.06em;opacity:.6;}
+.topbar-pipe{opacity:.25;}
+.topbar-user{font-size:15px;font-weight:600;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.topbar-tag{background:rgba(243,238,227,.1);border:1px solid rgba(243,238,227,.18);border-radius:20px;padding:3px 11px;font-size:11px;font-weight:600;opacity:.85;}
+.signout{background:rgba(243,238,227,.1);border:1px solid rgba(243,238,227,.22);color:var(--paper);padding:6px 14px;border-radius:3px;font-size:12px;cursor:pointer;font-weight:500;}
+.signout:hover{background:rgba(243,238,227,.2);}
+.body{padding:28px 32px 60px;max-width:1120px;margin:0 auto;}
+
+.banner{background:var(--green);border-radius:4px;padding:22px 26px;color:var(--paper);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:22px;}
+.banner h2{font-size:21px;font-weight:600;margin-bottom:3px;}
+.banner p{font-size:13px;opacity:.78;}
+.did-box{background:rgba(243,238,227,.12);border:1px solid rgba(243,238,227,.2);border-radius:4px;padding:10px 18px;text-align:center;}
+.did-box .lbl{font-size:10px;font-weight:600;letter-spacing:.08em;opacity:.7;margin-bottom:5px;}
+.did-box .num{font-size:17px;font-weight:600;font-family:monospace;letter-spacing:.04em;}
+
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+.chips{display:flex;gap:6px;flex-wrap:wrap;}
+.chip{font-size:13.5px;background:var(--white);color:var(--ink-2);border:1px solid var(--line-2);border-radius:20px;padding:5px 14px;cursor:pointer;}
+.chip:hover{border-color:var(--green);}
+.chip.on{background:var(--green);color:var(--paper);border-color:var(--green);}
+.bar-r{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--ink-3);}
+.btn{font-size:13px;background:var(--white);color:var(--ink);border:1px solid var(--line-2);border-radius:3px;padding:6px 12px;cursor:pointer;}
+.btn:hover{border-color:var(--green);}
+
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px;}
+.kpi{background:var(--white);border:1px solid var(--line);border-top:3px solid var(--green);border-radius:4px;padding:14px 18px 13px;}
+.kpi.brown{border-top-color:var(--brown);} .kpi.grey{border-top-color:var(--line-2);}
+.kpi .l{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);font-weight:600;}
+.kpi .n{font-size:34px;font-weight:700;color:var(--green);line-height:1.05;margin:8px 0 5px;}
+.kpi.brown .n{color:var(--brown);} .kpi.grey .n{color:var(--ink);}
+.kpi .s{font-size:13px;color:var(--ink-2);}
+
+.panel{background:var(--white);border:1px solid var(--line);border-radius:4px;margin-bottom:22px;overflow:hidden;}
+.panel-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:13px 18px;border-bottom:1px solid var(--line);}
+.panel-h h3{font-size:16px;font-weight:600;}
+.panel-h span{font-size:12.5px;color:var(--ink-3);}
+.scroll{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:14px;}
+th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600;padding:10px 18px;background:var(--paper-2);border-bottom:1px solid var(--line);white-space:nowrap;}
+td{padding:11px 18px;border-bottom:1px solid #E6DECD;vertical-align:middle;white-space:nowrap;}
+tr:last-child td{border-bottom:0;}
+td.r, th.r{text-align:right;}
+td .sub{display:block;font-size:12px;color:var(--ink-3);}
+.badge{display:inline-block;font-size:12px;font-weight:600;border-radius:12px;padding:3px 11px;}
+.b-signed{background:var(--green);color:var(--paper);}
+.b-recv{background:var(--green-soft);color:var(--green);}
+.b-miss{background:var(--paper-2);color:var(--ink-2);}
+.pay{font-weight:700;color:var(--green);}
+.empty{padding:34px 18px;text-align:center;color:var(--ink-2);font-size:14.5px;}
+
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;}
+.key{padding:14px 18px;font-size:13.5px;color:var(--ink-2);line-height:1.5;}
+.key div{display:flex;gap:10px;align-items:baseline;margin-bottom:9px;}
+.key div:last-child{margin-bottom:0;}
+.key .badge{flex:none;min-width:84px;text-align:center;}
+.key b{color:var(--ink);font-weight:600;}
+.foot{font-size:12px;color:var(--ink-3);text-align:center;margin-top:6px;}
+@media(max-width:760px){
+  .body{padding:16px 14px 48px;} .topbar{padding:8px 14px;} .kpis{grid-template-columns:repeat(2,minmax(0,1fr));} .two{grid-template-columns:minmax(0,1fr);}
+  th, td{padding:9px 12px;} .banner{padding:18px;}
+}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-box">
+    <div class="brand">KRW MARKETING SOLUTIONS</div>
+    <h1>Transfer Portal</h1>
+    <p>Sign in with the Portal ID KRW sent you.</p>
+    <label for="pid">Portal ID</label>
+    <input id="pid" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Your Portal ID">
+    <button onclick="doLogin()">Sign In</button>
+    <div class="err-box" id="err"></div>
+    <div class="login-footer">Need help? kyler@krwmarketingsolutions.com</div>
+  </div>
+</div>
+
+<div id="portal-screen">
+  <div class="topbar">
+    <div class="topbar-left"><span class="topbar-co">KRW MARKETING SOLUTIONS</span><span class="topbar-pipe">|</span><span class="topbar-user" id="tb-user"></span></div>
+    <div class="topbar-right"><span class="topbar-tag">MVA Live Transfers</span><button class="signout" onclick="signOut()">Sign out</button></div>
+  </div>
+  <div class="body">
+    <div class="banner">
+      <div><h2 id="bn-title"></h2><p id="bn-sub">Every call you transfer shows here within a minute of the call ending.</p></div>
+      <div class="did-box" id="did-box" style="display:none"><div class="lbl">YOUR TRANSFER NUMBER</div><div class="num" id="did-num"></div></div>
+    </div>
+
+    <div class="bar">
+      <div class="chips" id="chips">
+        <button class="chip" data-r="today" onclick="setRange('today')">Today</button>
+        <button class="chip on" data-r="week" onclick="setRange('week')">This week</button>
+        <button class="chip" data-r="last" onclick="setRange('last')">Last week</button>
+        <button class="chip" data-r="month" onclick="setRange('month')">This month</button>
+        <button class="chip" data-r="all" onclick="setRange('all')">All</button>
+      </div>
+      <div class="bar-r"><span id="updated"></span><button class="btn" onclick="load()">Refresh</button><button class="btn" onclick="exportCsv()">Download CSV</button></div>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="panel">
+      <div class="panel-h"><h3>Transfers</h3><span id="tbl-note"></span></div>
+      <div class="scroll" id="tbl"></div>
+    </div>
+
+    <div class="two">
+      <div class="panel">
+        <div class="panel-h"><h3>Weekly totals</h3><span>Monday to Sunday, Pacific Time</span></div>
+        <div class="scroll" id="weeks"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><h3>What the statuses mean</h3></div>
+        <div class="key">
+          <div><span class="badge b-recv">Received</span><span>The call came through your transfer number. Talk time shows how long it lasted.</span></div>
+          <div><span class="badge b-miss">Missed</span><span>The call ended before it connected.</span></div>
+          <div><span class="badge b-signed">Signed</span><span>The caller became a <b>signed case</b>. This is what you are paid on.</span></div>
+          <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px;display:block"><b>Transfer hours</b><br>Monday to Friday, 7:30 am to 9:00 pm MST<br>Saturday and Sunday, 10:00 am to 6:00 pm MST</div>
+        </div>
+      </div>
+    </div>
+    <div class="foot">KRW Marketing Solutions · Questions: kyler@krwmarketingsolutions.com</div>
+  </div>
+</div>
+
+<script>
+var API = 'https://krw-backend-production.up.railway.app';
+var API_KEY = 'pub_ce10a9113455f9c2d2c3ee1530dcb6d2';   // scoped publisher key: opens a publisher's own data only, by Portal ID
+var S = null, ALL = [], RATE = 0, RANGE = 'week', LAST = null, TIMER = null;
+var PT = 'America/Los_Angeles';
+
+function escH(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function money(n){ return '$'+Math.round(n).toLocaleString('en-US'); }
+function fmtPhone(p){ var d=String(p||'').replace(/\D/g,'').slice(-10); return d.length===10 ? '('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6) : (p||''); }
+function fmtDur(s){ s=parseInt(s,10)||0; var m=Math.floor(s/60), x=s%60; return m+':'+(x<10?'0':'')+x; }
+function fmtWhen(iso){ var d=new Date(iso); return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+'<span class="sub">'+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZoneName:'short'})+'</span>'; }
+// dates are bucketed in Pacific Time so a week here matches a payment week
+function ptDate(d){ return new Date(d).toLocaleDateString('en-CA',{timeZone:PT}); }            // YYYY-MM-DD
+function addDays(s,n){ var p=s.split('-'); var d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n)); return d.toISOString().slice(0,10); }
+function weekStart(s){ var p=s.split('-'); var dow=new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay(); return addDays(s,-((dow+6)%7)); }   // Monday
+function niceDay(s){ var p=s.split('-'); return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}); }
+function rangeOf(r){ var t=ptDate(Date.now()), ws=weekStart(t);
+  if(r==='today') return [t,t,'today'];
+  if(r==='week')  return [ws,addDays(ws,6),'this week, '+niceDay(ws)+' to '+niceDay(addDays(ws,6))];
+  if(r==='last')  return [addDays(ws,-7),addDays(ws,-1),'last week, '+niceDay(addDays(ws,-7))+' to '+niceDay(addDays(ws,-1))];
+  if(r==='month') return [t.slice(0,8)+'01',t,'this month'];
+  return ['0000-00-00','9999-99-99','all calls in the last 120 days']; }
+function inRange(c){ var r=rangeOf(RANGE), d=ptDate(c.received_at); return d>=r[0] && d<=r[1]; }
+
+window.addEventListener('load', function(){
+  try{ var raw=sessionStorage.getItem('krw_tr_sess'); if(raw){ S=JSON.parse(raw); load(true); } }catch(e){}
+});
+document.getElementById('pid').addEventListener('keydown', function(e){ if(e.key==='Enter') doLogin(); });
+
+function fetchCalls(pid){
+  return fetch(API+'/portal/transfers?portal_id='+encodeURIComponent(pid)+'&api_key='+API_KEY,{cache:'no-store'}).then(function(r){ return r.json().then(function(d){ d._status=r.status; return d; }); });
+}
+function doLogin(){
+  var pid=document.getElementById('pid').value.trim(), errEl=document.getElementById('err'), btn=document.querySelector('#login-screen button');
+  errEl.style.display='none'; if(!pid){ document.getElementById('pid').focus(); return; }
+  btn.textContent='Signing in...'; btn.disabled=true;
+  fetchCalls(pid).then(function(d){
+    if(!d.ok){ errEl.textContent = d._status===401 ? 'Portal ID not found. Please check it and try again.' : 'Could not load your portal. Try again in a moment.'; errEl.style.display=''; return; }
+    S={portal_id:pid}; sessionStorage.setItem('krw_tr_sess',JSON.stringify(S)); apply(d);
+  }).catch(function(){ errEl.textContent='Could not reach the server. Try again in a moment.'; errEl.style.display=''; })
+  .finally(function(){ btn.textContent='Sign In'; btn.disabled=false; });
+}
+function signOut(){ sessionStorage.removeItem('krw_tr_sess'); S=null; ALL=[]; if(TIMER) clearInterval(TIMER); document.getElementById('portal-screen').style.display='none'; document.getElementById('login-screen').style.display='flex'; document.getElementById('pid').value=''; }
+function load(first){
+  if(!S) return;
+  fetchCalls(S.portal_id).then(function(d){
+    if(!d.ok){ if(d._status===401) signOut(); return; }
+    apply(d);
+  }).catch(function(){ if(first) signOut(); });
+}
+function apply(d){
+  ALL=d.calls||[]; RATE=d.payout_rate||0; LAST=Date.now();
+  document.getElementById('login-screen').style.display='none'; document.getElementById('portal-screen').style.display='block';
+  document.getElementById('tb-user').textContent=d.name||'';
+  document.getElementById('bn-title').textContent='Welcome, '+(d.name||'')+(d.company?' · '+d.company:'');
+  if(d.did){ document.getElementById('did-box').style.display=''; document.getElementById('did-num').textContent=fmtPhone(d.did); }
+  render();
+  if(TIMER) clearInterval(TIMER);
+  TIMER=setInterval(function(){ if(document.visibilityState==='visible') load(); tick(); }, 120000);
+  tick();
+}
+function tick(){ if(!LAST) return; var m=Math.floor((Date.now()-LAST)/60000); document.getElementById('updated').textContent='Updated '+(m<1?'just now':m+' min ago'); }
+function setRange(r){ RANGE=r; [].forEach.call(document.querySelectorAll('#chips .chip'),function(b){ b.classList.toggle('on',b.getAttribute('data-r')===r); }); render(); }
+
+function badge(s){ return '<span class="badge '+(s==='Signed'?'b-signed':s==='Missed'?'b-miss':'b-recv')+'">'+escH(s)+'</span>'; }
+function render(){
+  var rows=ALL.filter(inRange), signed=rows.filter(function(c){return c.status==='Signed';}), missed=rows.filter(function(c){return c.status==='Missed';});
+  var pay=signed.reduce(function(a,c){return a+(c.payout||0);},0), label=rangeOf(RANGE)[2];
+  document.getElementById('kpis').innerHTML=
+    '<div class="kpi"><div class="l">Transfers</div><div class="n">'+rows.length+'</div><div class="s">'+escH(label)+'</div></div>'+
+    '<div class="kpi grey"><div class="l">Missed</div><div class="n">'+missed.length+'</div><div class="s">ended before connecting</div></div>'+
+    '<div class="kpi"><div class="l">Signed cases</div><div class="n">'+signed.length+'</div><div class="s">'+(rows.length?Math.round(signed.length/rows.length*100)+'% of transfers':'none yet')+'</div></div>'+
+    '<div class="kpi brown"><div class="l">Payout</div><div class="n">'+money(pay)+'</div><div class="s">'+(RATE?money(RATE)+' per signed case':'per signed case')+'</div></div>';
+  document.getElementById('tbl-note').textContent=rows.length+(rows.length===1?' call, ':' calls, ')+label;
+  document.getElementById('tbl').innerHTML = rows.length ?
+    '<table><thead><tr><th>Date</th><th>Caller</th><th>State</th><th class="r">Talk time</th><th>Status</th><th class="r">Payout</th></tr></thead><tbody>'+
+    rows.map(function(c){ return '<tr><td>'+fmtWhen(c.received_at)+'</td><td>'+escH(c.caller_name||'No name')+'<span class="sub">'+escH(fmtPhone(c.caller_id))+'</span></td><td>'+escH(c.state||'')+'</td><td class="r">'+fmtDur(c.duration)+'</td><td>'+badge(c.status)+'</td><td class="r">'+(c.payout?'<span class="pay">'+money(c.payout)+'</span>':'')+'</td></tr>'; }).join('')+'</tbody></table>'
+    : '<div class="empty">'+(ALL.length?'No transfers in this period. Try a wider range.':'No transfers yet. Your first call will show here within a minute of ending.')+'</div>';
+  // last 8 payment weeks, newest first
+  var ws=weekStart(ptDate(Date.now())), html='';
+  for(var i=0;i<8;i++){ var a=addDays(ws,-7*i), b=addDays(a,6);
+    var wk=ALL.filter(function(c){ var d=ptDate(c.received_at); return d>=a && d<=b; });
+    var sg=wk.filter(function(c){return c.status==='Signed';}), wp=sg.reduce(function(x,c){return x+(c.payout||0);},0);
+    html+='<tr><td>'+niceDay(a)+' to '+niceDay(b)+(i===0?'<span class="sub">this week</span>':'')+'</td><td class="r">'+wk.length+'</td><td class="r">'+sg.length+'</td><td class="r">'+(wp?'<span class="pay">'+money(wp)+'</span>':'$0')+'</td></tr>'; }
+  document.getElementById('weeks').innerHTML='<table><thead><tr><th>Week</th><th class="r">Transfers</th><th class="r">Signed</th><th class="r">Payout</th></tr></thead><tbody>'+html+'</tbody></table>';
+}
+function exportCsv(){
+  var rows=ALL.filter(inRange), q=function(v){ v=String(v==null?'':v); if(/^[=+\-@]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; };
+  var out=[['Date (Pacific)','Time (Pacific)','Caller name','Caller number','State','Talk time (seconds)','Status','Payout'].map(q).join(',')];
+  rows.forEach(function(c){ var d=new Date(c.received_at); out.push([ptDate(d), d.toLocaleTimeString('en-US',{timeZone:PT,hour:'numeric',minute:'2-digit'}), c.caller_name||'', fmtPhone(c.caller_id), c.state||'', c.duration||0, c.status, c.payout||0].map(q).join(',')); });
+  var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([out.join('\n')],{type:'text/csv'})); a.download='krw-transfers-'+ptDate(Date.now())+'.csv'; a.click();
+}
+</script>
+</body>
+</html>
